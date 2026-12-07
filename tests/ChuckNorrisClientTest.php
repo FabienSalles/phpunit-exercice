@@ -36,6 +36,23 @@ final class ChuckNorrisClientTest extends TestCase
     }
 
     /**
+     * Test unitaire : URL appelée vérifiée via MockHandler::getLastRequest().
+     */
+    public function testGetJokesCategoriesCallsExpectedUrlWithMockHandler(): void
+    {
+        $mockHandler = new MockHandler([new Response(200, [], '[]')]);
+        $guzzleClient = new Client(['handler' => HandlerStack::create($mockHandler)]);
+        $sut = new ChuckNorrisClient(new ChuckNorrisGuzzleHttpClient($guzzleClient));
+
+        $sut->getJokesCategories();
+
+        $request = $mockHandler->getLastRequest();
+        self::assertNotNull($request);
+        self::assertSame('GET', $request->getMethod());
+        self::assertSame('https://api.chucknorris.io/jokes/categories', (string) $request->getUri());
+    }
+
+    /**
      * Test unitaire avec un stub Prophecy de HttpClient.
      */
     public function testGetJokesCategoriesCallsExpectedUrl(): void
